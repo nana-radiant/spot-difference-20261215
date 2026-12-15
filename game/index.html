@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Twinlight Atelier — Spot the Difference</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <div id="app" class="app">
+    <!-- TITLE SCREEN -->
+    <section id="title-screen" class="screen screen--title" aria-label="Title Screen">
+      <header class="title-hero">
+        <div class="brand-lockup">
+          <div class="brand-emblem" aria-hidden="true">
+            <span class="emblem-ring emblem-ring--left"></span>
+            <span class="emblem-ring emblem-ring--right"></span>
+            <span class="emblem-star">&#10022;</span>
+          </div>
+          <div>
+            <p class="brand-kicker">Illustrated Travel-Sketchbook Edition</p>
+            <h1 class="brand-title">Twinlight Atelier</h1>
+            <p class="brand-tagline">Study twin hand-drawn folios side by side and uncover every quiet alteration before the lantern dims.</p>
+          </div>
+        </div>
+
+        <div class="title-actions-card">
+          <div class="howto-block">
+            <h2 class="howto-heading">How to Play</h2>
+            <ul class="howto-list">
+              <li><strong>Click or tap</strong> either illustration where the two folios differ.</li>
+              <li><strong>Chain finds</strong> within 6s to build combos up to <strong>&times;4</strong>.</li>
+              <li><strong>Hint (H)</strong> glows a gold region; <strong>Magnifier (Z)</strong> zooms 1.8&times;.</li>
+              <li><strong>Keyboard:</strong> Arrows move reticle, Tab switches panel, Enter marks.</li>
+            </ul>
+          </div>
+          <div class="title-cta-col">
+            <button id="btn-play-main" class="btn btn--primary btn--large" type="button">Open Sketchbook</button>
+            <div class="title-meta-row">
+              <span id="title-stars-summary" class="meta-pill">0 / 18 &#9733;</span>
+              <button id="btn-title-mute" class="btn btn--ghost btn--sm" type="button" aria-pressed="false">Sound: On</button>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="level-gallery" aria-label="Select a Folio">
+        <div class="gallery-header">
+          <h2 class="gallery-title">Sketchbook Folios</h2>
+          <span class="gallery-hint">Complete each folio to unlock the next destination</span>
+        </div>
+        <div id="level-grid" class="level-grid"></div>
+      </main>
+    </section>
+
+    <!-- GAME SCREEN -->
+    <section id="game-screen" class="screen screen--game hidden" aria-label="Game Board">
+      <header class="hud-bar">
+        <div class="hud-left">
+          <button id="btn-menu" class="btn btn--icon" type="button" title="Back to Menu">Menu</button>
+          <div class="level-badge">
+            <span id="hud-level-num" class="level-num">Folio 1</span>
+            <span id="hud-level-name" class="level-name">Harbor at Dawn</span>
+          </div>
+        </div>
+
+        <div class="hud-center">
+          <div id="hud-counter" class="found-counter" aria-live="polite">0 of 7 found &middot; 7 to go</div>
+          <div id="hud-pips" class="progress-pips" aria-label="Found progress"></div>
+        </div>
+
+        <div class="hud-right">
+          <div class="stat-pill stat-pill--score">
+            <span class="stat-label">Score</span>
+            <span id="hud-score" class="stat-value">0</span>
+          </div>
+
+          <div id="hud-combo-pill" class="stat-pill stat-pill--combo">
+            <div class="combo-top">
+              <span class="stat-label">Combo</span>
+              <span id="hud-combo" class="stat-value">&times;1</span>
+            </div>
+            <div class="combo-track"><div id="hud-combo-bar" class="combo-fill"></div></div>
+          </div>
+
+          <div id="hud-timer-pill" class="stat-pill stat-pill--timer">
+            <div class="timer-top">
+              <span class="stat-label">Time</span>
+              <span id="hud-timer" class="stat-value">02:30</span>
+            </div>
+            <div class="timer-track"><div id="hud-timer-bar" class="timer-fill"></div></div>
+          </div>
+
+          <div class="hud-tools">
+            <button id="btn-hint" class="btn btn--gold" type="button" title="Reveal hint region (H)">
+              <span>Hint</span>
+              <span id="hud-hints-left" class="badge-count">3</span>
+            </button>
+            <button id="btn-magnifier" class="btn btn--teal" type="button" aria-pressed="false" title="Toggle 1.8x Magnifier (Z)">
+              Zoom
+            </button>
+            <button id="btn-pause" class="btn btn--icon" type="button" title="Pause (P)">Pause</button>
+            <button id="btn-mute" class="btn btn--icon" type="button" aria-pressed="false" title="Mute Audio (M)">SFX</button>
+          </div>
+        </div>
+      </header>
+
+      <main class="board-stage">
+        <div class="panel-frame panel-frame--left" id="frame-left">
+          <span class="panel-tag">Original Folio</span>
+          <canvas id="canvas-left" class="scene-canvas" width="1200" height="1200" aria-label="Original scene panel"></canvas>
+        </div>
+        <div class="panel-frame panel-frame--right" id="frame-right">
+          <span class="panel-tag">Altered Folio</span>
+          <canvas id="canvas-right" class="scene-canvas" width="1200" height="1200" aria-label="Altered scene panel"></canvas>
+        </div>
+      </main>
+
+      <footer class="bottom-strip">
+        <span id="status-note" class="status-note">Inspect both folios carefully and click any difference.</span>
+        <span class="controls-help">Click/Tap either panel &middot; <strong>H</strong> Hint &middot; <strong>Z</strong> Magnifier &middot; <strong>Arrows/Tab/Enter</strong> Reticle &middot; <strong>P</strong> Pause &middot; <strong>R</strong> Restart &middot; <strong>M</strong> Mute</span>
+      </footer>
+
+      <!-- PAUSE OVERLAY -->
+      <div id="overlay-pause" class="overlay hidden" role="dialog" aria-modal="true" aria-labelledby="pause-title">
+        <div class="modal-card modal-card--compact">
+          <p class="modal-kicker">Sketchbook Paused</p>
+          <h2 id="pause-title" class="modal-title">Take a Breather</h2>
+          <p id="pause-sub" class="modal-sub">The timer is held while you rest your eyes.</p>
+          <div class="modal-actions">
+            <button id="btn-resume" class="btn btn--primary" type="button">Resume</button>
+            <button id="btn-pause-restart" class="btn btn--teal" type="button">Restart Folio</button>
+            <button id="btn-pause-menu" class="btn btn--ghost" type="button">Folio Select</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- COMPLETE OVERLAY -->
+      <div id="overlay-complete" class="overlay overlay--translucent hidden" role="dialog" aria-modal="true" aria-labelledby="complete-title">
+        <div class="modal-card modal-card--complete">
+          <p id="complete-kicker" class="modal-kicker">Folio 2 Complete</p>
+          <h2 id="complete-title" class="modal-title">Night Market Mastered</h2>
+          <div id="complete-stars" class="star-row" aria-label="Star rating"></div>
+          <div class="result-grid">
+            <div class="result-cell">
+              <span class="result-label">Total Score</span>
+              <span id="res-score" class="result-value">0</span>
+            </div>
+            <div class="result-cell">
+              <span class="result-label">Time Used</span>
+              <span id="res-time" class="result-value">00:00</span>
+            </div>
+            <div class="result-cell">
+              <span class="result-label">Accuracy</span>
+              <span id="res-accuracy" class="result-value">100%</span>
+            </div>
+            <div class="result-cell">
+              <span class="result-label">Time Bonus</span>
+              <span id="res-bonus" class="result-value">+0</span>
+            </div>
+          </div>
+          <div class="modal-actions">
+            <button id="btn-next-level" class="btn btn--primary" type="button">Next Folio</button>
+            <button id="btn-replay-level" class="btn btn--teal" type="button">Replay</button>
+            <button id="btn-complete-menu" class="btn btn--ghost" type="button">Menu</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- TIMEOUT OVERLAY -->
+      <div id="overlay-timeout" class="overlay overlay--translucent hidden" role="dialog" aria-modal="true" aria-labelledby="timeout-title">
+        <div class="modal-card modal-card--compact">
+          <p class="modal-kicker">Lantern Dimmed</p>
+          <h2 id="timeout-title" class="modal-title">Out of Time</h2>
+          <p id="timeout-summary" class="modal-sub">You spotted 4 of 8 differences.</p>
+          <div class="modal-actions">
+            <button id="btn-timeout-retry" class="btn btn--primary" type="button">Try Again</button>
+            <button id="btn-timeout-menu" class="btn btn--ghost" type="button">Folio Select</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
